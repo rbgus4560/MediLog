@@ -236,3 +236,44 @@
 .documents-panel > .panel-body > .document-item:first-child {
   border-top: 0;
 }
+
+.schedule-patient-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.schedule-patient-filters button,
+.home-patient-label {
+  border: 1px solid #dce6ec;
+  border-radius: 5px;
+  padding: 3px 7px;
+  background: #f4f7fa;
+  color: #33485f;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.schedule-patient-filters button[aria-pressed='true'] {
+  border-color: #00858a;
+  background: #dff4f1;
+  color: #00696d;
+  font-weight: 700;
+}
+
+.schedule-panel .schedule-patient {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.schedule-panel .schedule-item:has(.schedule-patient) {
+  row-gap: 6px;
+}
+
+.documents-panel .document-patient {
+  flex-shrink: 0;
+  align-self: center;
+  margin-left: auto;
+  max-width: 28%;
+}

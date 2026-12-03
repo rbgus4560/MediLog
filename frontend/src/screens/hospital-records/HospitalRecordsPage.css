@@ -267,3 +267,14 @@
   outline: 2px solid #009395;
   outline-offset: 2px;
 }
+
+.demo-reservation-dates {
+  display: grid;
+  gap: 8px;
+}
+
+.demo-reservation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

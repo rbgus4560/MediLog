@@ -8,6 +8,7 @@
  * 3. 주요 기능
  *    월간 달력과 선택 날짜의 기록을 표시하고 병원 기록 화면으로 이동할 수 있게 한다.
  */
+import { useState } from 'react'
 import { DocumentList, AppointmentList } from '../../shared-components/DocumentAndAppointmentLists'
 import './HomeCalendarPage.css'
 
@@ -24,11 +25,13 @@ export default function HomeCalendarPage({
   setSelectedDate,
   notice,
   selectedPatient,
+  allPatients,
   patientAppointments,
   patientDocuments,
   openPreview,
   changeMenu,
 }) {
+  const [schedulePatientId, setSchedulePatientId] = useState('')
   const year = month.getFullYear()
   const monthIndex = month.getMonth()
   const firstWeekday = new Date(year, monthIndex, 1).getDay()
@@ -36,10 +39,21 @@ export default function HomeCalendarPage({
   const weekCount = Math.ceil((firstWeekday + daysInMonth) / 7)
   const monthPrefix = `${year}-${String(monthIndex + 1).padStart(2, '0')}`
 
-  const pendingAppointments = patientAppointments.filter((item) => !item.completed)
+  const pendingAppointments = patientAppointments
+    .filter((item) => !item.completed)
+    .sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''))
   const shownAppointments = pendingAppointments.filter(
     (item) => item.date.startsWith(monthPrefix) && (!selectedDate || item.date === selectedDate),
   )
+
+  const patientNames = allPatients && new Map(allPatients.map(({ id, name }) => [id, name]))
+  const appointmentCounts = new Map()
+  for (const { patientId } of shownAppointments) {
+    appointmentCounts.set(patientId, (appointmentCounts.get(patientId) || 0) + 1)
+  }
+  const listedAppointments = schedulePatientId
+    ? shownAppointments.filter((item) => item.patientId === schedulePatientId)
+    : shownAppointments
 
   return (
     <div className="dashboard-grid">
@@ -82,9 +96,11 @@ export default function HomeCalendarPage({
 
         <div className="home-status" role="status">
           {notice ||
-            (selectedPatient
-              ? `${selectedPatient.name} 환자의 확인된 일정`
-              : '환자를 등록하고 문서를 올려주세요.')}
+            (allPatients
+              ? '전체 환자의 확인된 일정'
+              : selectedPatient
+                ? `${selectedPatient.name} 환자의 확인된 일정`
+                : '환자를 등록하고 문서를 올려주세요.')}
         </div>
         <div className="calendar-legend">
           <span>
@@ -154,7 +170,29 @@ export default function HomeCalendarPage({
         <div className="panel-header">
           <div>
             <h2>{selectedDate ? '선택한 날짜의 일정' : '이번 달 일정'}</h2>
-            <p className="panel-caption">예정 {shownAppointments.length}건</p>
+            {allPatients ? (
+              <div className="schedule-patient-filters" role="group" aria-label="일정 환자 필터">
+                <button
+                  type="button"
+                  aria-pressed={!schedulePatientId}
+                  onClick={() => setSchedulePatientId('')}
+                >
+                  전체 {shownAppointments.length}건
+                </button>
+                {allPatients.map(({ id, name }) => (
+                  <button
+                    type="button"
+                    key={id}
+                    aria-pressed={schedulePatientId === id}
+                    onClick={() => setSchedulePatientId(id)}
+                  >
+                    {name} {appointmentCounts.get(id) || 0}건
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="panel-caption">예정 {shownAppointments.length}건</p>
+            )}
           </div>
           {selectedDate && (
             <button className="text-button" onClick={() => setSelectedDate('')}>
@@ -163,7 +201,10 @@ export default function HomeCalendarPage({
           )}
         </div>
         <div className="panel-body">
-          <AppointmentList items={shownAppointments} />
+          <AppointmentList
+            items={listedAppointments}
+            patientNames={schedulePatientId ? null : patientNames}
+          />
         </div>
       </section>
 
@@ -175,7 +216,11 @@ export default function HomeCalendarPage({
           </button>
         </div>
         <div className="panel-body">
-          <DocumentList items={patientDocuments.slice(0, 3)} onPreview={openPreview} />
+          <DocumentList
+            items={patientDocuments.slice(0, 3)}
+            onPreview={openPreview}
+            patientNames={patientNames}
+          />
         </div>
       </section>
     </div>

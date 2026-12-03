@@ -3,16 +3,21 @@
  *    빈 영수증 양식으로 실제 OCR을 실행할 수 있는 데모 PNG를 만든다.
  *
  * 2. 입력
- *    체험 환자 이름과 프로젝트에 포함된 PNG 양식을 사용한다.
+ *    체험 환자 이름, 진료·예약 날짜와 프로젝트의 PNG 양식을 사용한다.
  *
  * 3. 주요 기능
  *    양식에 이름, 가상 금액과 일정 데이터를 그려 미리보기·다운로드용 이미지를 반환한다.
  */
 const templateUrl = `${import.meta.env.BASE_URL}medilog-demo-receipt-template.png`
 
-const demoReceiptDate = '2026-11-26'
+// 영수증 양식의 예약 진료·검사 표에는 각각 3개의 행이 있다.
+const reservationRowBaselines = [1203, 1297, 1383]
+export const demoReservationSlots = reservationRowBaselines.length
 
-export async function createDemoReceiptImage(name) {
+export async function createDemoReceiptImage(
+  name,
+  { visitDate, reservationVisits, reservationExams },
+) {
   const image = new Image()
   image.src = templateUrl
   await image.decode()
@@ -32,7 +37,7 @@ export async function createDemoReceiptImage(name) {
   context.fillText('DEMO-001', 160, 129)
   context.fillText(name, 160, 167, 153)
   context.fillText('가정의학과', 465, 129)
-  context.fillText(`${demoReceiptDate} 09:00`, 465, 167)
+  context.fillText(`${visitDate} 09:00`, 465, 167)
   context.fillText('DEMO-2026', 835, 129)
 
   // 숫자 한 묶음으로 읽히도록 금액에 천 단위 구분점을 찍지 않는다.
@@ -47,18 +52,24 @@ export async function createDemoReceiptImage(name) {
   }
   context.textAlign = 'left'
 
-  for (const [text, x, y] of [
-    ['2026-12-03 (목) 14:45', 65, 1203],
-    ['가정의학과', 65, 1229],
-    ['담당의 A', 65, 1255],
-    ['2026-12-03 (목) 15:30', 65, 1297],
-    ['내과', 65, 1322],
-    ['담당의 B', 65, 1348],
-    ['2026-12-03 채혈실검사', 420, 1203],
-    ['[본관 2층 채혈실]', 420, 1229],
-    ['(총 1건)', 420, 1255],
-  ]) {
-    context.fillText(text, x, y)
-  }
+  const visitDetails = [
+    ['14:45', '가정의학과', 'A'],
+    ['15:30', '내과', 'B'],
+    ['16:15', '가정의학과', 'C'],
+  ]
+  reservationVisits.forEach((date, index) => {
+    const y = reservationRowBaselines[index]
+    const [time, department, doctor] = visitDetails[index]
+    context.fillText(date, 65, y)
+    context.fillText(time, 220, y)
+    context.fillText(department, 65, y + 26)
+    context.fillText('담당의 ' + doctor, 65, y + 52)
+  })
+  reservationExams.forEach((date, index) => {
+    const y = reservationRowBaselines[index]
+    context.fillText(date, 420, y)
+    context.fillText('채혈실검사', 565, y)
+    context.fillText('[본관 2층 채혈실]', 420, y + 26)
+  })
   return canvas.toDataURL('image/png')
 }

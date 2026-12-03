@@ -8,7 +8,7 @@
  * 3. 주요 기능
  *    문서 목록과 일정 목록을 표시하고 문서 조작은 상위 화면에 전달한다.
  */
-export function DocumentList({ items, onPreview, selectedId, onSelect }) {
+export function DocumentList({ items, onPreview, selectedId, onSelect, patientNames }) {
   if (!items.length) {
     return <p className="empty-message">등록된 문서가 없습니다.</p>
   }
@@ -35,15 +35,25 @@ export function DocumentList({ items, onPreview, selectedId, onSelect }) {
           {item.confirmed ? '확인 완료' : '확인 필요'}
         </span>
       </button>
+      {patientNames?.has(item.patientId) && (
+        <span className="home-patient-label document-patient">
+          {patientNames.get(item.patientId)}
+        </span>
+      )}
     </article>
   ))
 }
 
 /** 홈에서는 일정 정보만 표시한다. */
-export function AppointmentList({ items }) {
+export function AppointmentList({ items, patientNames }) {
   if (!items.length) return <p className="empty-message">등록된 일정이 없습니다.</p>
   return items.map((item) => (
     <article className="schedule-item" key={item.id}>
+      {patientNames?.has(item.patientId) && (
+        <span className="home-patient-label schedule-patient">
+          {patientNames.get(item.patientId)}
+        </span>
+      )}
       <div className="date-badge">
         <span>{Number(item.date.slice(5, 7))}월</span>
         <strong>{Number(item.date.slice(8, 10))}</strong>

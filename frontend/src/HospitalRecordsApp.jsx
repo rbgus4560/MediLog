@@ -52,6 +52,7 @@ export default function HospitalRecordsApp() {
   const mutationLock = useRef(false)
   const [patients, setPatients] = useState([])
   const [patientId, setPatientId] = useState('')
+  const [showAllHomePatients, setShowAllHomePatients] = useState(false)
   const [documents, setDocuments] = useState([])
   const [selectedDocumentId, setSelectedDocumentId] = useState('')
 
@@ -119,6 +120,8 @@ export default function HospitalRecordsApp() {
 
   const selectedPatient = patients.find((item) => item.id === patientId)
 
+  // 전체 보기는 홈에만 적용하고, 문서 등록·보험 청구에는 실제 환자 ID를 유지한다.
+  const allPatientsOnHome = activeMenu === 'home' && showAllHomePatients && patients.length > 0
   const patientDocuments = documents
     .filter((item) => item.patientId === patientId)
     .sort((a, b) => b.createdAt - a.createdAt)
@@ -216,15 +219,14 @@ export default function HospitalRecordsApp() {
     setDemoName('')
   }
 
-  async function previewDemoReceipt(event) {
-    event.preventDefault()
+  async function previewDemoReceipt(dates) {
     const name = demoName.trim()
     if (!name || readingPhoto) return
     const request = ++photoRequest.current
     setFormError('')
     setReadingPhoto(true)
     try {
-      const url = await createDemoReceiptImage(name)
+      const url = await createDemoReceiptImage(name, dates)
       if (request !== photoRequest.current) return
       setDemoImage(url)
     } catch {
@@ -535,15 +537,20 @@ export default function HospitalRecordsApp() {
               <label htmlFor="patient-select">환자 선택</label>
               <select
                 id="patient-select"
-                value={patientId}
+                value={allPatientsOnHome ? 'all-patients' : patientId}
                 disabled={!patients.length}
                 onChange={(event) => {
-                  setPatientId(event.target.value)
+                  const value = event.target.value
+                  setShowAllHomePatients(value === 'all-patients')
+                  if (value !== 'all-patients') setPatientId(value)
                   setSelectedDate('')
                   setNotice('')
                 }}
               >
                 {!patients.length && <option value="">등록된 환자 없음</option>}
+                {activeMenu === 'home' && patients.length > 0 && (
+                  <option value="all-patients">전체 환자</option>
+                )}
                 {patients.map((patient) => (
                   <option key={patient.id} value={patient.id}>
                     {patient.name}
@@ -584,8 +591,14 @@ export default function HospitalRecordsApp() {
                 setSelectedDate={setSelectedDate}
                 notice={notice}
                 selectedPatient={selectedPatient}
-                patientAppointments={patientAppointments}
-                patientDocuments={patientDocuments}
+                key={allPatientsOnHome ? 'all-patients' : patientId}
+                allPatients={allPatientsOnHome ? patients : null}
+                patientAppointments={allPatientsOnHome ? appointments : patientAppointments}
+                patientDocuments={
+                  allPatientsOnHome
+                    ? documents.toSorted((a, b) => b.createdAt - a.createdAt)
+                    : patientDocuments
+                }
                 openPreview={openPreview}
                 changeMenu={changeMenu}
               />

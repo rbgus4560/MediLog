@@ -8,10 +8,6 @@
   <code>React + Vite</code> · <code>FastAPI</code> · <code>PaddleOCR</code> · <code>PostgreSQL</code>
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/home-dashboard.png" alt="병원 기록 홈 화면. 월간 캘린더와 이번 달 일정, 최근 등록한 문서가 표시됩니다." width="880">
-</p>
-
 ## 목차
 
 1. [프로젝트 개요](#프로젝트-개요)
@@ -31,7 +27,6 @@
 | MVP | 환자 선택 → 영수증 업로드 → 일정 후보 확인·수정 → 캘린더에서 조회 |
 | 추가 기능 | 선택한 영수증을 보험 청구용 PDF·ZIP으로 생성하고, 환자별로 보관·재다운로드·사용 완료 표시 |
 
-[프로젝트 상세 개요](docs/getting-started/project-overview.md) · [개발 과정](docs/development/development-timeline.md)
 
 ## 기술 스택
 
@@ -61,7 +56,6 @@ flowchart LR
     API -->|추출 후보, 저장된 기록| React
 ```
 
-[PostgreSQL 테이블과 저장 API](docs/architecture/postgresql-schema-and-api.md)
 
 ## 폴더 구조
 
@@ -80,11 +74,9 @@ flowchart LR
 │   ├── database/                        # 연결 설정, 초기화 로직, 스키마 SQL
 │   ├── patient_document_records_api.py  # 환자·문서·일정 저장과 조회
 │   └── insurance_claim_files_api.py    # 청구용 파일 보관과 재다운로드
-├── docs/                               # 실행 안내, 설계, 개발·검증 기록
 └── ocr-evaluation/                     # 일정 추출 평가 도구와 정답표 양식
 ```
 
-[전체 폴더 안내](docs/getting-started/project-folder-map.md) · [파일별 코드 안내](docs/development/source-code-guide.md)
 
 ## 설치 및 실행
 
@@ -175,7 +167,7 @@ npm.cmd --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
 | FastAPI 문서 | [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) |
 | 기록 조회 | `GET http://127.0.0.1:8000/api/state` → HTTP 200 |
 
-기록 조회가 HTTP 503이면 PostgreSQL 서비스, `backend/.env`의 DB 설정, 초기화 여부를 확인합니다. 설정을 바꾼 뒤에는 백엔드를 재시작합니다. 현재 실행 안내는 로컬 시연 기준입니다. [학교 PC 설치·실행 및 DB 이전 안내](docs/getting-started/run-on-school-pc.md)
+기록 조회가 HTTP 503이면 PostgreSQL 서비스, `backend/.env`의 DB 설정, 초기화 여부를 확인합니다. 설정을 바꾼 뒤에는 백엔드를 재시작합니다. 현재 실행 안내는 로컬 시연 기준입니다.
 
 ## 핵심 구현
 
@@ -198,13 +190,12 @@ npm.cmd --prefix frontend run dev -- --host 127.0.0.1 --port 5173 --strictPort
 
 [OCR 호출](backend/ocr/ocr_api.py) · [일정 파서](backend/ocr/snuh_receipt_parser.py#L16) · [OCR 원본 뷰어](frontend/src/screens/hospital-records/OcrImageViewer.jsx) · [기록 저장 API](backend/patient_document_records_api.py)
 
-## 검증 및 관련 문서
+## 검증
 
 - **로컬 실행** — Windows에서 새로 복제한 뒤 프런트엔드와 API 문서에 접속했고, PostgreSQL 초기화 후 기록 조회 HTTP 200을 확인했습니다.
 - **DB 통합 테스트** — 검증 기록에 실제 PostgreSQL의 임시 스키마에서 CRUD, 재조회, 오래된 수정 요청 거부, 문서·일정 롤백을 포함한 테스트 3건의 통과가 남아 있습니다.
-- **시연 범위** — 기존 검증 범위는 저장소 문서에 기록했습니다. 최신 화면에서 영수증 업로드부터 일정 반영까지의 전체 시연은 이번 로컬 실행 점검 범위 밖입니다.
+- **시연 범위** — 최신 화면에서 영수증 업로드부터 일정 반영까지의 전체 시연은 이번 로컬 실행 점검 범위 밖입니다.
 
-[검증 기록](docs/development/test-and-validation-log.md) · [트러블슈팅](docs/development/troubleshooting-log.md) · [설계 결정](docs/architecture/design-decisions.md) · [전체 문서](docs/README.md)
 
 ### 진료·검사 완료 처리
 진료·검사 화면은 기본으로 예정 항목만 표시합니다. 완료 버튼은 상태를 DB에 저장하며 완료 필터에서 이력 조회와 예정 복원이 가능합니다. 검색·날짜·종류 필터를 함께 적용합니다.
